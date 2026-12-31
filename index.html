@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Reinigungsrechner</title>
+<meta name="claude:search" content="Rechner für Reinigungsaufträge. Man wählt einen Auftrag und die Zahl der Besuche pro Woche, stellt den Preis je Besuch ein und sieht Einnahmen, Ausgaben und den Gewinn im Monat als Balken. Blauer Kopf mit großem Ergebnis, darunter alle Posten einzeln. Auch: Preisrechner, Gewinnrechner, Kalkulation für Büroreinigung und Treppenhaus.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1722);--ink:light-dark(#10222f,#eaf2f8);--mut:light-dark(#4c606e,#a5b8c6);--line:light-dark(#d3dfe8,#294052);--ein:light-dark(#0b5fa5,#5fb0f0);--aus:light-dark(#c2452d,#f08a72);--amt:light-dark(#74838e,#8b9ba7);--gew:light-dark(#0f7f57,#3fc792)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1040px;margin:auto;padding:0 16px}
+header{background:#0a4270;color:#fff;padding:24px 0 28px}
+h1{font-size:32px;line-height:1.1;margin:0 0 20px;font-weight:600}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px;font-weight:600}
+fieldset{border:0;padding:0;margin:0}
+legend,.lab{padding:0;font-weight:600;margin-bottom:8px;display:block}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+.jobs label{position:relative;display:block;cursor:pointer}
+.jobs input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.jobs span{display:block;height:100%;min-height:60px;padding:9px 12px;border:1px solid #7fa9c9;border-radius:6px;line-height:1.3}
+.jobs small{display:block;font-size:14px;color:#cfe3f2}
+.jobs :checked+span{background:#fff;color:#0a4270;border-color:#fff}.jobs :checked+span small{color:#35576f}
+.jobs :focus-visible+span,header input:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.mal{margin-top:20px}.mal .jobs{grid-template-columns:repeat(5,minmax(0,1fr));max-width:420px}.mal .jobs span{min-height:44px;padding:0;display:grid;place-items:center}
+.g{display:grid;gap:24px;margin-top:24px}
+@media(min-width:800px){.g{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:end}}
+.pr{display:flex;align-items:center;gap:16px}
+#regler{flex:1;height:44px;margin:0;accent-color:#ffd84d;cursor:pointer}
+.feld{display:flex;align-items:center;gap:6px}
+#preis{width:88px;height:44px;font:600 18px Figtree,sans-serif;text-align:right;padding:0 10px;border:0;border-radius:6px;background:#fff;color:#10222f}
+.hin{margin:4px 0 0;font-size:15px;color:#cfe3f2}
+#fehler{color:#ffd84d;font-size:15px;margin:4px 0 0}#fehler:empty{display:none}
+.weg{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:8px;cursor:pointer}
+.weg input{width:22px;height:22px;flex:none;accent-color:#ffd84d;margin:0}
+.erg p{margin:0}.erg b{display:block;font-size:clamp(44px,12vw,68px);line-height:1.05;font-weight:600;color:#ffd84d;font-variant-numeric:tabular-nums}
+main{padding:32px 0 40px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:4px;padding:8px 0}
+.r.s{border-top:1px solid var(--line);font-weight:600;padding-top:12px;margin-top:4px}
+.r small{font-size:14px;font-weight:400;color:var(--mut);margin-left:6px}
+.v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.t{grid-column:1/-1;position:relative;height:16px}.t i{position:absolute;inset-block:0;min-width:2px;border-radius:2px}
+@media(min-width:700px){.r{grid-template-columns:250px minmax(0,1fr) 110px;align-items:center}.r .t{grid-column:2;grid-row:1;height:20px}.v{grid-column:3;text-align:right}.r small{display:block;margin:0}}
+.so{border-top:1px solid var(--line);margin-top:28px;padding-top:28px;display:grid;gap:28px}
+@media(min-width:800px){.so{grid-template-columns:1fr 1fr;gap:56px}}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+ul{margin:0;padding-left:20px}li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Reinigungsrechner</h1>
+<fieldset><legend>Auftrag</legend><div class="jobs" id="jobs"></div></fieldset>
+<fieldset class="mal"><legend>Besuche pro Woche</legend><div class="jobs" id="mal"></div></fieldset>
+<div class="g">
+<div>
+<label class="lab" for="preis">Preis je Besuch, netto</label>
+<div class="pr"><input type="range" id="regler" step="1" aria-label="Preis je Besuch als Regler"><span class="feld"><input type="number" id="preis" inputmode="decimal" min="1" max="999" step="1" aria-describedby="fehler hin"> €</span></div>
+<p id="fehler" aria-live="polite"></p>
+<p class="hin" id="hin"></p>
+<label class="weg"><input type="checkbox" id="weg"><span>Kraft kommt direkt vom vorherigen Kunden (10 Minuten Fahrt bezahlt)</span></label>
+</div>
+<div class="erg" aria-live="polite" aria-atomic="true"><p id="el">Bleibt im Monat nach Steuern</p><b id="erg"></b><p id="et"></p></div>
+</div>
+</div></header>
+<main><div class="w">
+<h2>Einnahmen und Ausgaben im Monat</h2>
+<div id="balken"></div>
+<div class="so">
+<section><h2>Angesetzte Kosten</h2><dl>
+<dt>Lohn mit Abgaben, Urlaub, Krankheit</dt><dd>25,00 € je Stunde</dd>
+<dt>Material</dt><dd>1,50 € je Stunde</dd>
+<dt>Fahrzeug</dt><dd>2,00 € je Stunde</dd>
+<dt>Fixkosten</dt><dd>2,75 € je Stunde</dd>
+<dt>Ausfallgarantie</dt><dd>1 % vom Umsatz</dd>
+<dt>Firmensteuern</dt><dd>30 % vom Gewinn</dd>
+</dl></section>
+<section><h2>Gut zu wissen</h2><ul>
+<li>Alle Kosten sind Schätzungen. Die Fixkosten gelten für 4.365 Kundenstunden im Jahr, am Anfang liegen sie je Stunde höher.</li>
+<li>Die eigene Arbeit und die Einsatzleitung der Gründer sind nicht enthalten.</li>
+<li>Lohn zählt ab Arbeitsbeginn. Fahrten direkt von einem Kunden zum nächsten sind Arbeitszeit.</li>
+<li>Steuern auf eine private Auszahlung kommen dazu.</li>
+</ul></section>
+</div>
+</div></main>
+<script>
+{
+const J=[['Kleiner Besuch','1 h je Besuch',1,49,30,80],['Treppenhaus','3 Etagen, 1 h je Besuch',1,45,30,80],['Büro 100 m²','1,25 h je Besuch',1.25,69,40,100],['Büro 200 m²','1,5 h je Besuch',1.5,75,45,95],['Büro 400 m²','2,5 h je Besuch',2.5,105,80,150]];
+const $=x=>document.getElementById(x);
+const e=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+let S={job:3,mal:2,preis:75,weg:false};
+function rechne({job,mal,preis,weg}){
+  const h=J[job][2],b=mal*52/12,H=h*b,u=preis*b;
+  const k=[['Lohn','ab Arbeitsbeginn',H*25]];
+  if(weg)k.push(['Fahrt zwischen Kunden','10 Minuten je Besuch',b*25/6]);
+  k.push(['Material','Mittel, Tücher, Beutel',H*1.5],['Fahrzeug','Sprit, Verschleiß',H*2],['Ausfallgarantie','1 % vom Umsatz',u*.01],['Fixkosten','Buchhaltung, Werbung, Versicherung',H*12000/4365]);
+  const g=u-k.reduce((a,x)=>a+x[2],0),t=Math.max(0,g*.3);
+  return {b,u,k,g,t,n:g-t,br:u*1.19};
+}
+console.assert(Math.abs(rechne({job:3,mal:2,preis:75,weg:false}).n-166.08)<.01,'Rechenprobe 200 m²');
+console.assert(Math.abs(rechne({job:4,mal:3,preis:105,weg:true}).n-197.11)<.01,'Rechenprobe 400 m²');
+function zeige(){
+  const j=J[S.job],{b,u,k,g,t,n,br}=rechne(S),lo=Math.min(0,g),W=br-lo;
+  const z=[['Rechnung an den Kunden','brutto',0,br,'ein',1,br],['Umsatzsteuer','19 %, geht ans Finanzamt',u,br,'amt',0,u-br],['Umsatz netto','',0,u,'ein',1,u]];
+  let c=u;
+  for(const x of k){z.push([x[0],x[1],c-x[2],c,'aus',0,-x[2]]);c-=x[2]}
+  z.push([g<0?'Verlust':'Gewinn vor Steuern','',Math.min(0,g),Math.max(0,g),g<0?'aus':'gew',1,g]);
+  if(g>=0)z.push(['Firmensteuern','geschätzt',n,g,'amt',0,-t],['Bleibt','für alle Gründer zusammen',0,n,'gew',1,n]);
+  $('balken').innerHTML=z.map(r=>`<div class="r${r[5]?' s':''}"><div>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</div><div class="v">${e(r[6])}</div><div class="t" aria-hidden="true"><i style="left:${(r[2]-lo)/W*100}%;width:${(r[3]-r[2])/W*100}%;background:var(--${r[4]})"></i></div></div>`).join('');
+  $('hin').textContent=`Preisliste: ${j[3]} €. Eingestellt sind ${e(S.preis/j[2])} je Stunde, im Schnitt ${b.toLocaleString('de-DE',{maximumFractionDigits:1})} Besuche im Monat.`;
+  $('el').textContent=g<0?'Verlust im Monat':'Bleibt im Monat nach Steuern';
+  $('erg').textContent=e(n);
+  $('et').textContent=g<0?'Bei diesem Preis zahlt ihr drauf.':`Von 100 € Umsatz bleiben ${e(n/u*100)}.`;
+}
+function felder(){
+  const j=J[S.job];
+  $('job'+S.job).checked=$('mal'+S.mal).checked=true;$('regler').min=j[4];$('regler').max=j[5];
+  $('regler').value=$('preis').value=S.preis;$('weg').checked=S.weg;$('fehler').textContent='';zeige();
+}
+$('jobs').innerHTML=J.map((j,i)=>`<label><input type="radio" name="job" id="job${i}" value="${i}"><span>${j[0]}<small>${j[1]}</small></span></label>`).join('');
+$('mal').innerHTML=[1,2,3,4,5].map(i=>`<label><input type="radio" name="mal" id="mal${i}" value="${i}"><span>${i}x</span></label>`).join('');
+$('jobs').addEventListener('change',x=>{S.job=+x.target.value;S.preis=J[S.job][3];felder()});
+$('mal').addEventListener('change',x=>{S.mal=+x.target.value;zeige()});
+$('regler').addEventListener('input',x=>{S.preis=+x.target.value;$('preis').value=S.preis;$('fehler').textContent='';zeige()});
+$('preis').addEventListener('input',x=>{
+  const p=x.target.valueAsNumber;
+  if(!(p>=1&&p<=999)){$('fehler').textContent='Bitte einen Preis von 1 bis 999 € eingeben.';return}
+  $('fehler').textContent='';S.preis=p;$('regler').value=p;zeige();
+});
+$('weg').addEventListener('change',x=>{S.weg=x.target.checked;zeige()});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+const start=d=>{if(J[d?.job]&&d.preis>=1&&d.preis<=999)S={job:d.job,mal:[1,2,3,4,5].includes(d.mal)?d.mal:2,preis:d.preis,weg:!!d.weg};felder()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
