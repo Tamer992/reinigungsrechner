@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Reinigungsrechner</title>
-<meta name="claude:search" content="Rechner für Reinigungsaufträge. Man wählt einen Auftrag und die Zahl der Besuche pro Woche, stellt Preis, Stunden und Kosten ein und sieht Einnahmen, Ausgaben und den Gewinn im Monat als Balken. Blauer Kopf mit großem Ergebnis, darunter alle Posten einzeln. Auch: Preisrechner, Gewinnrechner, Kalkulation für Büroreinigung und Treppenhaus.">
+<meta name="claude:search" content="Rechner für Reinigungsaufträge. Man wählt einen Auftrag und die Zahl der Besuche pro Woche, stellt Preis, Stunden und Kosten ein und sieht Einnahmen, Ausgaben und den Gewinn im Monat als Balken. Eine Gesamtrechnung fasst alle Kunden zusammen. Blauer Kopf mit großem Ergebnis, darunter alle Posten einzeln. Auch: Preisrechner, Gewinnrechner, Kalkulation für Büroreinigung und Treppenhaus.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
 <style>
@@ -43,6 +43,18 @@ main{padding:32px 0 40px}
 .v{font-variant-numeric:tabular-nums;white-space:nowrap}
 .t{grid-column:1/-1;position:relative;height:16px}.t i{position:absolute;inset-block:0;min-width:2px;border-radius:2px}
 @media(min-width:700px){.r{grid-template-columns:250px minmax(0,1fr) 110px;align-items:center}.r .t{grid-column:2;grid-row:1;height:20px}.v{grid-column:3;text-align:right}.r small{display:block;margin:0}}
+.kn{min-height:44px;padding:0 16px;font:600 16px Figtree,sans-serif;border-radius:6px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);cursor:pointer}
+header .kn{background:#ffd84d;border-color:#ffd84d;color:#10222f;margin-top:16px}
+header .kn:focus-visible,header a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.erg .stand{margin-top:8px;font-size:15px;color:#cfe3f2}.stand a{color:#fff}
+#alle{border-top:1px solid var(--line);margin-top:28px;padding-top:28px;scroll-margin-top:0}#alle p{margin:0 0 12px;max-width:65ch}
+#alle h2:focus{outline:none}
+.l{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.l small{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+.l input{width:100%;height:44px;font:600 16px Figtree,sans-serif;text-align:center;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}
+.l .kn{padding:0 12px;font-weight:400}
+#gesamt{border-top:1px solid var(--line);padding-top:20px;margin-top:12px}#gesamt b{display:block;font-size:36px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+#kreset{margin-top:12px}#ueber{margin-bottom:16px}
 .so{border-top:1px solid var(--line);margin-top:28px;padding-top:28px;display:grid;gap:28px}
 @media(min-width:800px){.so{grid-template-columns:1fr 1fr;gap:56px}}
 .k{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:0 16px;align-items:center;padding:6px 0}
@@ -69,16 +81,23 @@ ul{margin:0;padding-left:20px}li{margin-bottom:8px}
 <p class="hin" id="hin"></p>
 <label class="weg"><input type="checkbox" id="weg"><span>Kraft kommt direkt vom vorherigen Kunden (<span id="wegt"></span> Minuten Fahrt bezahlt)</span></label>
 </div>
-<div class="erg" aria-live="polite" aria-atomic="true"><p id="el">Bleibt im Monat nach Steuern</p><b id="erg"></b><p id="et"></p></div>
+<div class="erg"><div aria-live="polite" aria-atomic="true"><p id="el">Bleibt im Monat nach Steuern</p><b id="erg"></b><p id="et"></p></div><button type="button" class="kn" id="plus">Zur Gesamtrechnung hinzufügen</button><p class="stand" id="stand" aria-live="polite"></p></div>
 </div>
 </div></header>
 <main><div class="w">
-<h2>Einnahmen und Ausgaben im Monat</h2>
+<h2>Dieser Auftrag im Monat</h2>
 <div id="balken"></div>
+<section id="alle"><h2 tabindex="-1" id="alleh">Gesamtrechnung für alle Kunden</h2>
+<p id="leer">Die Liste ist noch leer. Stellt oben einen Auftrag ein und tippt auf „Zur Gesamtrechnung hinzufügen“.</p>
+<div id="voll"><p>Links steht, wie viele Kunden es mit diesem Auftrag gibt. Hier zählen die vollen Fixkosten im Monat.</p>
+<div id="liste"></div>
+<div id="gesamt"><span id="gl"></span><b id="gb"></b><p id="gt"></p></div>
+<button type="button" class="kn" id="ueber">Kundenstunden für den einzelnen Auftrag übernehmen</button>
+<div id="fbalken"></div></div></section>
 <div class="so">
-<section><h2>Kosten anpassen</h2><div id="kosten"></div></section>
+<section><h2>Kosten anpassen</h2><div id="kosten"></div><button type="button" class="kn" id="kreset">Vorgaben wiederherstellen</button></section>
 <section><h2>Gut zu wissen</h2><ul>
-<li>Die vorgegebenen Kosten sind Schätzungen für das dritte Jahr. Nach dem Neuladen der Seite stehen wieder die Vorgaben da.</li>
+<li>Die vorgegebenen Kosten sind Schätzungen für das dritte Jahr. <span id="merkt"></span></li>
 <li>Am Anfang verteilen sich die Fixkosten auf weniger Stunden: 1.000 € auf 100 Kundenstunden sind 10 € je Stunde.</li>
 <li>Die eigene Arbeit und die Einsatzleitung der Gründer sind nicht enthalten.</li>
 <li>Lohn zählt ab Arbeitsbeginn. Fahrten direkt von einem Kunden zum nächsten sind Arbeitszeit.</li>
@@ -94,26 +113,54 @@ const e=x=>(x||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractio
 const zahl=x=>x.toLocaleString('de-DE',{maximumFractionDigits:2});
 const K=[['lohn','Lohn','€ je Stunde mit Abgaben, Urlaub und Krankheit. 15,47 € brutto kosten rund 25 €.',25,0,200],['material','Material','€ je Stunde',1.5,0,100],['auto','Fahrzeug','€ je Stunde',2,0,100],['fahrt','Fahrt zwischen zwei Kunden','Minuten je Besuch, zählt nur mit dem Haken oben',10,0,240],['fix','Fixkosten','€ im Monat für Buchhaltung, Werbung, Versicherung',1000,0,100000],['stunden','Kundenstunden','Stunden im Monat bei allen Kunden zusammen',363.75,1,100000],['garantie','Ausfallgarantie','% vom Umsatz',1,0,100],['steuer','Firmensteuern','% vom Gewinn',30,0,100]];
 const V=Object.fromEntries(K.map(k=>[k[0],k[3]]));
-const ok=(k,x)=>x>=k[4]&&x<=k[5];
-let S={job:3,mal:2,std:1.5,preis:75,weg:false,...V};
-function rechne({mal,std,preis,weg,lohn,material,auto,fahrt,fix,stunden,garantie,steuer}){
-  const b=mal*52/12,H=std*b,u=preis*b;
-  const k=[['Lohn','ab Arbeitsbeginn',H*lohn]];
-  if(weg)k.push(['Fahrt zwischen Kunden',`${zahl(fahrt)} Minuten je Besuch`,b*lohn*fahrt/60]);
-  k.push(['Material','Mittel, Tücher, Beutel',H*material],['Fahrzeug','Sprit, Verschleiß',H*auto],['Ausfallgarantie',`${zahl(garantie)} % vom Umsatz`,u*garantie/100],['Fixkosten',`${e(fix/stunden)} je Stunde`,H*fix/stunden]);
-  const g=u-k.reduce((a,x)=>a+x[2],0),t=Math.max(0,g*steuer/100);
-  return {b,u,k,g,t,n:g-t,br:u*1.19};
+const ok=(k,x)=>typeof x==='number'&&x>=k[4]&&x<=k[5];
+let S={job:3,mal:2,std:1.5,preis:75,weg:false,liste:[],...V};
+const kosten=d=>Object.fromEntries(K.map(k=>[k[0],ok(k,d?.[k[0]])?d[k[0]]:k[3]]));
+const posten=a=>Array.isArray(a)?a.filter(x=>x&&J[x.job]&&[1,2,3,4,5].includes(x.mal)&&x.std>=.25&&x.std<=24&&x.preis>=1&&x.preis<=999&&x.n>=1&&x.n<=99).map(x=>({job:+x.job,mal:x.mal,std:+x.std,preis:+x.preis,weg:!!x.weg,n:Math.round(x.n)})):[];
+// Nur abweichende Kosten speichern, damit neue Vorgaben später ankommen.
+const ORT='reinigungsrechner';
+function sichern(){
+  let gut=true;
+  try{localStorage.setItem(ORT,JSON.stringify({k:Object.fromEntries(K.filter(k=>S[k[0]]!==k[3]).map(k=>[k[0],S[k[0]]])),liste:S.liste}))}catch{gut=false}
+  $('merkt').textContent=gut?'Geänderte Kosten und die Auftragsliste merkt sich nur dieser Browser, andere sehen sie nicht.':'Dieser Browser speichert nichts. Nach dem Neuladen sind eure Eingaben weg.';
 }
-console.assert(Math.abs(rechne({...V,mal:2,std:1.5,preis:75,weg:false}).n-166.08)<.01,'Rechenprobe 200 m²');
-console.assert(Math.abs(rechne({...V,mal:3,std:2.5,preis:105,weg:true}).n-197.11)<.01,'Rechenprobe 400 m²');
-function zeige(){
-  const j=J[S.job],{b,u,k,g,t,n,br}=rechne(S),lo=Math.min(0,g),W=br-lo;
+function rechne(liste,{lohn,material,auto,fahrt,fix,stunden,garantie,steuer}){
+  let b=0,H=0,u=0,f=0;
+  for(const x of liste){const n=(x.n||1)*x.mal*52/12;b+=n;H+=x.std*n;u+=x.preis*n;if(x.weg)f+=n}
+  const je=fix/(stunden||H),k=[['Lohn','ab Arbeitsbeginn',H*lohn]];
+  if(f)k.push(['Fahrt zwischen Kunden',`${zahl(fahrt)} Minuten je Besuch`,f*lohn*fahrt/60]);
+  k.push(['Material','Mittel, Tücher, Beutel',H*material],['Fahrzeug','Sprit, Verschleiß',H*auto],['Ausfallgarantie',`${zahl(garantie)} % vom Umsatz`,u*garantie/100],['Fixkosten',`${e(je)} je Stunde`,H*je]);
+  const g=u-k.reduce((a,x)=>a+x[2],0),t=Math.max(0,g*steuer/100);
+  return {b,H,u,k,g,t,n:g-t,br:u*1.19};
+}
+console.assert(Math.abs(rechne([{mal:2,std:1.5,preis:75}],V).n-166.08)<.01,'Rechenprobe 200 m²');
+console.assert(Math.abs(rechne([{mal:3,std:2.5,preis:105,weg:true}],V).n-197.11)<.01,'Rechenprobe 400 m²');
+function male(id,{u,k,g,t,n,br}){
+  const lo=Math.min(0,g),W=br-lo;
   const z=[['Rechnung an den Kunden','brutto',0,br,'ein',1,br],['Umsatzsteuer','19 %, geht ans Finanzamt',u,br,'amt',0,u-br],['Umsatz netto','',0,u,'ein',1,u]];
   let c=u;
   for(const x of k){z.push([x[0],x[1],c-x[2],c,'aus',0,-x[2]]);c-=x[2]}
   z.push([g<0?'Verlust':'Gewinn vor Steuern','',Math.min(0,g),Math.max(0,g),g<0?'aus':'gew',1,g]);
   if(g>=0)z.push(['Firmensteuern',`${zahl(S.steuer)} % vom Gewinn`,n,g,'amt',0,-t],['Bleibt','für alle Gründer zusammen',0,n,'gew',1,n]);
-  $('balken').innerHTML=z.map(r=>`<div class="r${r[5]?' s':''}"><div>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</div><div class="v">${e(r[6])}</div><div class="t" aria-hidden="true"><i style="left:${(r[2]-lo)/W*100}%;width:${(r[3]-r[2])/W*100}%;background:var(--${r[4]})"></i></div></div>`).join('');
+  $(id).innerHTML=z.map(r=>`<div class="r${r[5]?' s':''}"><div>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</div><div class="v">${e(r[6])}</div><div class="t" aria-hidden="true"><i style="left:${(r[2]-lo)/W*100}%;width:${(r[3]-r[2])/W*100}%;background:var(--${r[4]})"></i></div></div>`).join('');
+}
+function zeigeAlle(){
+  const L=S.liste,a=L.reduce((s,x)=>s+x.n,0);
+  $('leer').hidden=!!a;$('voll').hidden=!a;$('stand').innerHTML='';
+  if(!a)return;
+  const r=rechne(L,{...S,stunden:0});
+  $('gl').textContent=r.g<0?'Verlust im Monat':'Bleibt im Monat nach Steuern';
+  $('gb').textContent=e(r.n);
+  $('gt').textContent=`${a} ${a===1?'Kunde':'Kunden'}, ${e(r.u)} Umsatz netto und ${zahl(r.H)} Kundenstunden im Monat.`;
+  $('stand').innerHTML=`<a href="#alle">Gesamtrechnung: ${a} ${a===1?'Kunde':'Kunden'}</a>, ${r.g<0?'Verlust':'es bleiben'} ${e(Math.abs(r.n))}`;
+  male('fbalken',r);
+}
+function zeigeListe(){
+  $('liste').innerHTML=S.liste.map((x,i)=>`<div class="l"><input type="number" inputmode="numeric" min="1" max="99" step="1" value="${x.n}" data-i="${i}" aria-label="Anzahl Kunden mit ${J[x.job][0]}, ${x.mal}x pro Woche"><div>${J[x.job][0]}<small>${x.mal}x pro Woche, ${zahl(x.std)} h, ${zahl(x.preis)}\u00a0€ je Besuch${x.weg?', mit bezahlter Fahrt':''}</small></div><button type="button" class="kn" data-weg="${i}" aria-label="${J[x.job][0]}, ${x.mal}x pro Woche entfernen">Entfernen</button></div>`).join('');
+}
+function zeige(){
+  const j=J[S.job],r=rechne([S],S),{b,u,g,n}=r;
+  male('balken',r);zeigeAlle();sichern();
   $('hin').textContent=`Preisliste: ${j[3]} € für ${zahl(j[2])} h. Eingestellt sind ${e(S.preis/S.std)} je Stunde, im Schnitt ${b.toLocaleString('de-DE',{maximumFractionDigits:1})} Besuche im Monat.`;
   $('wegt').textContent=zahl(S.fahrt);
   const mi=Math.round(S.std*60);
@@ -124,6 +171,7 @@ function zeige(){
   $('et').textContent=g<0?'Bei diesem Preis zahlt ihr drauf.':`Von 100 € Umsatz bleiben ${e(n/u*100)}.`;
 }
 function felder(){
+  zeigeListe();
   const j=J[S.job];
   $('job'+S.job).checked=$('mal'+S.mal).checked=true;$('regler').min=j[4];$('preis').value=S.preis;$('std').value=$('stdr').value=S.std;$('sfehler').textContent='';
   $('weg').checked=S.weg;for(const k of K){$(k[0]).value=S[k[0]];$('f'+k[0]).textContent=''}$('fehler').textContent='';zeige();
@@ -144,6 +192,23 @@ $('std').addEventListener('input',x=>{
   if(!(h>=.25&&h<=24)){$('sfehler').textContent='Bitte 0,25 bis 24 Stunden eingeben.';return}
   $('sfehler').textContent='';S.std=h;$('stdr').value=h;zeige();
 });
+$('plus').addEventListener('click',()=>{
+  const {job,mal,std,preis,weg}=S,x=S.liste.find(x=>x.job===job&&x.mal===mal&&x.std===std&&x.preis===preis&&x.weg===weg);
+  if(x)x.n=Math.min(99,x.n+1);else S.liste.push({job,mal,std,preis,weg,n:1});
+  zeigeListe();zeige();
+});
+$('liste').addEventListener('input',x=>{
+  const n=x.target.valueAsNumber;
+  if(Number.isInteger(n)&&n>=1&&n<=99){S.liste[x.target.dataset.i].n=n;zeige()}
+});
+$('liste').addEventListener('change',x=>{x.target.value=S.liste[x.target.dataset.i].n});
+$('liste').addEventListener('click',x=>{
+  const i=x.target.dataset.weg;
+  if(i===undefined)return;
+  S.liste.splice(+i,1);zeigeListe();zeige();$('alleh').focus();
+});
+$('ueber').addEventListener('click',()=>{S.stunden=Math.round(rechne(S.liste,S).H*100)/100;felder()});
+$('kreset').addEventListener('click',()=>{Object.assign(S,V);felder()});
 $('regler').addEventListener('input',x=>{S.preis=+x.target.value;$('preis').value=S.preis;$('fehler').textContent='';zeige()});
 $('preis').addEventListener('input',x=>{
   const p=x.target.valueAsNumber;
@@ -151,9 +216,10 @@ $('preis').addEventListener('input',x=>{
   $('fehler').textContent='';S.preis=p;zeige();
 });
 $('weg').addEventListener('change',x=>{S.weg=x.target.checked;zeige()});
+try{const d=JSON.parse(localStorage.getItem(ORT));S={...S,...kosten(d?.k),liste:posten(d?.liste)}}catch{}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
-const start=d=>{if(J[d?.job]&&d.preis>=1&&d.preis<=999)S={job:d.job,mal:[1,2,3,4,5].includes(d.mal)?d.mal:2,std:d.std>=.25&&d.std<=24?d.std:J[d.job][2],preis:d.preis,weg:!!d.weg,...Object.fromEntries(K.map(k=>[k[0],ok(k,d[k[0]])?d[k[0]]:k[3]]))};felder()};
+const start=d=>{if(J[d?.job]&&d.preis>=1&&d.preis<=999)S={job:d.job,mal:[1,2,3,4,5].includes(d.mal)?d.mal:2,std:d.std>=.25&&d.std<=24?d.std:J[d.job][2],preis:d.preis,weg:!!d.weg,liste:posten(d.liste),...kosten(d)};felder()};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
